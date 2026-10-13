@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Erick's Trendy Threads - everyday fashion with personality."
+    />
+    <title>Erick's Trendy Threads</title>
+    <link rel="icon" type="image/png" href="logo.png" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <style>
+          :root { --ink:#182126; --muted:#667278; --paper:#f8f5ef; --card:#fffdf9; --accent:#e85d3f; --accent-dark:#b63f2a; --line:#e4ddd3; --shadow:0 18px 45px rgba(24,33,38,.11); }
+          * { box-sizing:border-box; } html { scroll-behavior:smooth; }
+          body { margin:0; color:var(--ink); background:var(--paper); font-family:Georgia,'Times New Roman',serif; }
+          body,button,input,select,textarea { font-size:16px; } a { color:inherit; }
+          .topbar { align-items:center; background:var(--ink); color:#fff; display:flex; justify-content:space-between; padding:16px clamp(20px,6vw,90px); position:sticky; top:0; z-index:10; }
+          .brand { align-items:center; display:flex; font-size:1rem; font-weight:bold; gap:10px; letter-spacing:.06em; text-decoration:none; text-transform:uppercase; } .brand-logo { height:46px; width:46px; object-fit:contain; flex:0 0 46px; }
+          .nav { align-items:center; display:flex; gap:25px; } .nav a { color:#dce3e1; font-family:Arial,sans-serif; font-size:.84rem; text-decoration:none; }
+          .nav a:hover { color:#fff; } .menu-button,.cart-button { background:none; border:0; color:inherit; cursor:pointer; font-family:Arial,sans-serif; }
+          .menu-button { display:none; font-size:1.4rem; } .cart-button { border:1px solid #71807f; border-radius:99px; padding:8px 13px; } .cart-count { color:#ffb29e; font-weight:bold; }
+          .hero { align-items:center; background:linear-gradient(90deg,rgba(24,33,38,.8),rgba(24,33,38,.14)),url('My images - Copy/IMG_20251101_115028.jpg') center/cover; color:#fff; display:flex; min-height:76vh; padding:90px clamp(20px,8vw,120px); }
+          .hero-copy { max-width:650px; } .eyebrow,.section-kicker { color:#ffb29e; font-family:Arial,sans-serif; font-size:.74rem; font-weight:bold; letter-spacing:.18em; text-transform:uppercase; }
+          h1 { font-size:clamp(3.3rem,8vw,7rem); line-height:.92; margin:20px 0; max-width:760px; } h2 { font-size:clamp(2rem,4vw,3.5rem); line-height:1; margin:12px 0 20px; }
+          .hero p { color:#f3e9df; font-family:Arial,sans-serif; font-size:1.1rem; line-height:1.7; max-width:480px; }
+          .button { background:var(--accent); border:0; border-radius:3px; color:#fff; cursor:pointer; display:inline-block; font-family:Arial,sans-serif; font-weight:bold; padding:13px 19px; text-decoration:none; transition:background .2s,transform .2s; }
+          .button:hover { background:var(--accent-dark); transform:translateY(-2px); } .button.secondary { background:transparent; border:1px solid currentColor; margin-left:8px; }
+          .section { margin:auto; max-width:1200px; padding:90px clamp(20px,5vw,60px); } .section-heading { align-items:end; display:flex; justify-content:space-between; margin-bottom:35px; }
+          .section-heading p { color:var(--muted); font-family:Arial,sans-serif; line-height:1.6; max-width:390px; } .filters { display:flex; gap:9px; margin-bottom:25px; overflow-x:auto; padding-bottom:4px; }
+          .filter { background:transparent; border:1px solid var(--line); border-radius:99px; color:var(--muted); cursor:pointer; padding:9px 16px; white-space:nowrap; }
+          .filter.active,.filter:hover { background:var(--ink); border-color:var(--ink); color:white; } .products { display:grid; gap:22px; grid-template-columns:repeat(3,1fr); }
+          .product { background:var(--card); box-shadow:0 4px 0 rgba(24,33,38,.03); overflow:hidden; transition:transform .25s,box-shadow .25s; } .product:hover { box-shadow:var(--shadow); transform:translateY(-7px); }
+          .product-image { aspect-ratio:4/5; background:#ece6dc; overflow:hidden; position:relative; } .product-image img { height:100%; object-fit:cover; transition:transform .5s; width:100%; } .product:hover img { transform:scale(1.05); }
+          .tag { background:var(--accent); color:white; font-family:Arial,sans-serif; font-size:.7rem; left:14px; padding:6px 9px; position:absolute; text-transform:uppercase; top:14px; }
+          .product-info { padding:19px; } .product-info h3 { font-size:1.35rem; margin:0 0 8px; } .product-info p { color:var(--muted); font-family:Arial,sans-serif; margin:0 0 18px; }
+          .product-footer { align-items:center; display:flex; justify-content:space-between; } .price { font-family:Arial,sans-serif; font-weight:bold; } .small-button { background:none; border:0; color:var(--accent-dark); cursor:pointer; font-family:Arial,sans-serif; font-size:.85rem; font-weight:bold; padding:0; }
+          .order-layout { align-items:start; display:grid; gap:55px; grid-template-columns:.8fr 1.2fr; } .order-intro { background:var(--ink); color:white; padding:38px; } .order-intro p { color:#c9d2d0; font-family:Arial,sans-serif; line-height:1.7; } .order-intro strong { color:#ffb29e; }
+          form { background:var(--card); border:1px solid var(--line); padding:30px; } .form-grid { display:grid; gap:16px; grid-template-columns:1fr 1fr; } label { color:var(--muted); display:block; font-family:Arial,sans-serif; font-size:.8rem; font-weight:bold; margin-bottom:7px; text-transform:uppercase; }
+          input,select,textarea { background:#fff; border:1px solid var(--line); border-radius:2px; color:var(--ink); font:inherit; padding:12px; width:100%; } textarea { resize:vertical; } .full { grid-column:1/-1; }
+          .total { align-items:center; border-top:1px solid var(--line); display:flex; font-family:Arial,sans-serif; justify-content:space-between; margin:20px 0; padding-top:17px; } .total strong { font-size:1.3rem; }
+          .contact { background:#e6ddd0; } .contact-inner { align-items:center; display:flex; justify-content:space-between; } .contact a { color:var(--accent-dark); font-family:Arial,sans-serif; } .whatsapp-button { background:#168c4b; color:#fff !important; display:inline-block; font-weight:bold; margin-top:8px; padding:11px 15px; text-decoration:none; } .whatsapp-button:hover { background:#106d3a; } footer { background:var(--ink); color:#c9d2d0; font-family:Arial,sans-serif; font-size:.82rem; padding:28px 6vw; text-align:center; }
+          .modal { align-items:center; background:rgba(24,33,38,.7); display:none; inset:0; justify-content:center; padding:20px; position:fixed; z-index:20; } .modal.open { display:flex; } .modal-card { background:var(--card); max-width:430px; padding:30px; position:relative; width:100%; } .modal-card img { aspect-ratio:4/3; object-fit:cover; width:100%; } .close { background:none; border:0; cursor:pointer; font-size:1.5rem; position:absolute; right:15px; top:10px; }
+          .toast { background:var(--ink); bottom:24px; color:#fff; font-family:Arial,sans-serif; opacity:0; padding:13px 18px; position:fixed; right:24px; transform:translateY(20px); transition:.3s; z-index:30; } .toast.show { opacity:1; transform:translateY(0); }
+          [data-reveal] { opacity:0; transform:translateY(20px); transition:opacity .6s,transform .6s; } [data-reveal].visible { opacity:1; transform:none; }
+            @media (max-width:760px) { .brand-logo{height:40px;width:40px;flex-basis:40px} .brand{font-size:.86rem;gap:7px} .menu-button { display:block; } .nav { background:var(--ink); display:none; flex-direction:column; left:0; padding:20px; position:absolute; right:0; top:58px; } .nav.open { display:flex; } .hero { min-height:78vh; } .products,.order-layout { grid-template-columns:1fr; } .section-heading,.contact-inner { align-items:start; flex-direction:column; } .section-heading p { margin-top:0; } .form-grid { grid-template-columns:1fr; } .full { grid-column:auto; } .button.secondary { margin-left:4px; } }
+    
+          .search-wrap{display:flex;gap:10px;align-items:center;margin:0 0 24px;flex-wrap:wrap}
+          .search-input{flex:1;min-width:220px;border:1px solid var(--line);border-radius:4px;padding:12px 14px;background:#fff}
+          .notice{font-family:Arial,sans-serif;color:var(--muted);font-size:.9rem}
+          .contact a i{width:24px;margin-right:7px}
+          .brand i{margin-right:0} .brand-logo + span{white-space:nowrap}
+          .floating-whatsapp{position:fixed;right:20px;bottom:20px;width:56px;height:56px;border-radius:50%;background:#25D366;color:#fff;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 8px 25px rgba(0,0,0,.22);z-index:40;font-size:1.65rem}
+          .cart-panel{display:none;position:fixed;right:18px;top:78px;width:min(390px,calc(100% - 36px));background:#fff;border:1px solid var(--line);box-shadow:var(--shadow);padding:20px;z-index:35}
+          .cart-panel.open{display:block}
+          .cart-item{display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding:10px 0;font-family:Arial,sans-serif}
+          .cart-item button{border:0;background:none;cursor:pointer;font-size:1.1rem}
+          .cart-empty{color:var(--muted);font-family:Arial,sans-serif}
+          .cart-total{display:flex;justify-content:space-between;font-weight:bold;padding:14px 0}
+          .product-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+          .product-actions button{border:0;border-radius:3px;padding:10px 12px;cursor:pointer;font-family:Arial,sans-serif;font-weight:bold}
+          .add-cart{background:var(--ink);color:#fff}
+
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="#home" aria-label="Erick's Trendy Threads home"><img class="brand-logo" src="logo.png" alt="Erick's Trendy Threads logo"><span>Erick's Trendy Threads</span></a
+      ><button class="menu-button" id="menuButton" aria-label="Open menu">
+        &#9776;
+      </button>
+      <nav class="nav" id="nav">
+        <a href="#products">Shop</a><a href="#order">Custom order</a
+        ><a href="#about">Our story</a><a href="#contact">Contact</a
+        ><button class="cart-button" id="cartButton">
+          Bag <span class="cart-count" id="cartCount">0</span>
+        </button>
+      </nav>
+    </header>
+    <main>
+      <section class="hero" id="home">
+        <div class="hero-copy" data-reveal>
+          <span class="eyebrow">Everyday pieces, elevated</span>
+          <h1>Style that speaks for you.</h1>
+          <p>
+            Thoughtful clothing for bright days, late nights, and all the
+            moments in between.
+          </p>
+          <a class="button" href="#products">Explore the collection</a
+          ><a class="button secondary" href="#order">Build an order</a>
+        </div>
+      </section>
+      <section class="section" id="products">
+        <div class="section-heading" data-reveal>
+          <div>
+            <span class="section-kicker">The edit / 01</span>
+            <h2>Made to move with you.</h2>
+          </div>
+          <p>
+            Clean staples and expressive layers, selected to make getting
+            dressed feel easy.
+          </p>
+        </div>
+        <div class="filters" aria-label="Filter products">
+          <button class="filter active" data-filter="all">All pieces</button
+          ><button class="filter" data-filter="tops">Tops</button
+          ><button class="filter" data-filter="dresses">Dresses</button
+          ><button class="filter" data-filter="layers">Layers</button>
+        </div>
+        <div class="search-wrap">
+          <input id="productSearch" class="search-input" type="search"
+                 placeholder="Search products..." aria-label="Search products">
+          <span id="searchStatus" class="notice"></span>
+        </div>
+        <div class="products">
+          <article
+            class="product"
+            data-category="tops"
+            data-name="Classic T-Shirt"
+            data-price="1000"
+            data-image="My images/IMG_20251027_224608.jpg"
+            data-description="A dependable everyday tee with a clean, comfortable fit."
+          >
+            <div class="product-image">
+              <span class="tag">Best seller</span
+              ><img
+                src="My images/IMG_20251027_224608.jpg"
+                alt="Classic T-Shirt"
+                loading="lazy"
+              />
+            </div>
+            <div class="product-info">
+              <h3>Classic T-Shirt</h3>
+              <p>Soft structure for every day.</p>
+              <div class="product-footer">
+                <span class="price">KSh 1,000</span
+                ><button class="small-button quick-view">Quick view +</button>
+              </div>
+            </div>
+          </article>
+          <article
+            class="product"
+            data-category="dresses"
+            data-name="Summer Dress"
+            data-price="1200"
+            data-image="My images - Copy (2)/IMG_20251101_135056.jpg"
+            data-description="An easy, breezy silhouette made for warm afternoons and open windows."
+          >
+            <div class="product-image">
+              <span class="tag">New</span
+              ><img
+                src="My images - Copy (2)/IMG_20251101_135056.jpg"
+                alt="Summer Dress"
+                loading="lazy"
+              />
+            </div>
+            <div class="product-info">
+              <h3>Summer Dress</h3>
+              <p>Lightweight, bright, uncomplicated.</p>
+              <div class="product-footer">
+                <span class="price">KSh 1,200</span
+                ><button class="small-button quick-view">Quick view +</button>
+              </div>
+            </div>
+          </article>
+          <article
+            class="product"
+            data-category="layers"
+            data-name="Denim Jacket"
+            data-price="900"
+            data-image="My images - Copy (2)/IMG_20251027_224656.jpg"
+            data-description="A versatile denim layer that gives simple outfits a little more attitude."
+          >
+            <div class="product-image">
+              <img
+                src="My images - Copy (2)/IMG_20251027_224656.jpg"
+                alt="Denim Jacket"
+                loading="lazy"
+              />
+            </div>
+            <div class="product-info">
+              <h3>Denim Jacket</h3>
+              <p>Your reliable finishing layer.</p>
+              <div class="product-footer">
+                <span class="price">KSh 900</span
+                ><button class="small-button quick-view">Quick view +</button>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+      <section class="section" id="order">
+        <div class="order-layout">
+          <div class="order-intro" data-reveal>
+            <span class="section-kicker">Personal service</span>
+            <h2>Your next favorite is one form away.</h2>
+            <p>
+              Tell us what you would like and we will confirm availability,
+              sizing, and delivery details within <strong>24 hours</strong>.
+            </p>
+          </div>
+          <form id="orderForm">
+            <div class="form-grid">
+              <div>
+                <label for="name">Full name</label
+                ><input id="name" name="name" required />
+              </div>
+              <div>
+                <label for="phone">Phone number</label
+                ><input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="e.g. +254 714 550 63" pattern="\+?[0-9 ()-]{7,20}" required />
+              </div>
+              <div>
+                <label for="product">Select product</label
+                ><select id="product" name="product">
+                  <option value="Classic T-Shirt" data-price="1000">
+                    Classic T-Shirt
+                  </option>
+                  <option value="Summer Dress" data-price="1200">
+                    Summer Dress
+                  </option>
+                  <option value="Denim Jacket" data-price="900">
+                    Denim Jacket
+                  </option>
+                </select>
+              </div>
+              <div>
+                <label for="size">Size</label
+                ><select id="size" name="size">
+                  <option>Small</option>
+                  <option>Medium</option>
+                  <option>Large</option>
+                  <option>XL</option>
+                </select>
+              </div>
+              <div>
+                <label for="quantity">Quantity</label
+                ><input
+                  id="quantity"
+                  name="quantity"
+                  type="number"
+                  min="1"
+                  value="1"
+                />
+              </div>
+              <div class="full">
+                <label for="location">Delivery location</label
+                ><textarea
+                  id="location"
+                  name="location"
+                  rows="3"
+                  required
+                ></textarea>
+              </div>
+            </div>
+            <div class="total">
+              <span>Estimated total</span><strong id="total">KSh 1,000</strong>
+            </div>
+            <button class="button" type="submit">Send order on WhatsApp</button>
+          </form>
+        </div>
+      </section>
+      <section class="section" id="about">
+        <span class="section-kicker">Our story</span>
+        <h2>Clothes with a little more character.</h2>
+        <p>
+          At Erick's Trendy Threads, we bring fresh, wearable fashion right to
+          your doorstep. Our mission is simple: make quality, stylish clothing
+          accessible to everyone with just a click.
+        </p>
+      </section>
+      <section class="section contact" id="contact">
+        <div class="contact-inner">
+          <div>
+            <span class="section-kicker">Come say hello</span>
+            <h2>Let's talk style.</h2>
+          </div>
+          <div>
+            <p>
+              <a href="mailto:engetyyang2006@gmail.com"><i class="fa-solid fa-envelope"></i>
+                engetyyang2006@gmail.com</a
+              >
+            </p>
+            <p><a href="tel:+25471455063"><i class="fa-solid fa-phone"></i>+254 714 550 63</a></p>
+            <a class="whatsapp-button" href="https://wa.me/2547145503?text=Hello%20Erick's%20Trendy%20Threads%2C%20I%20would%20like%20to%20ask%20about%20your%20clothing." target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp"></i> Chat on WhatsApp</a>
+          </div>
+        </div>
+      </section>
+      
+    </main>
+    <footer>
+      &copy; 2026 Erick's Trendy Threads. Designed with intention. | Quality fashion, easy ordering.
+    </footer>
+    <div class="modal" id="modal" aria-hidden="true">
+      <div class="modal-card">
+        <button class="close" id="closeModal" aria-label="Close">&times;</button
+        ><img id="modalImage" alt="" /><span class="section-kicker"
+          >Piece details</span
+        >
+        <h2 id="modalTitle"></h2>
+        <p id="modalDescription"></p>
+        <button class="button" id="modalOrder">Choose this piece</button>
+      </div>
+    </div>
+    <div class="cart-panel" id="cartPanel" aria-hidden="true">
+      <h3>Your Bag</h3>
+      <div id="cartItems" class="cart-empty">Your bag is empty.</div>
+      <div class="cart-total"><span>Total</span><span id="cartTotal">KSh 0</span></div>
+      <button class="button" id="checkoutCart" type="button">Order Bag on WhatsApp</button>
+    </div>
+    <a class="floating-whatsapp"
+       href="https://wa.me/254714550663?text=Hello%20Erick's%20Trendy%20Threads%2C%20I%20would%20like%20to%20ask%20about%20your%20clothing."
+       target="_blank" rel="noopener"
+       aria-label="Chat with Erick's Trendy Threads on WhatsApp">
+       <i class="fa-brands fa-whatsapp"></i>
+    </a>
+    <div class="toast" id="toast" role="status"></div>
+    <script>
+      const nav = document.getElementById('nav'); document.getElementById('menuButton').addEventListener('click', () => nav.classList.toggle('open')); nav.querySelectorAll('a').forEach(link => link.addEventListener('click', () => nav.classList.remove('open')));
+      document.querySelectorAll('.filter').forEach(filter => filter.addEventListener('click', () => { document.querySelectorAll('.filter').forEach(item => item.classList.remove('active')); filter.classList.add('active'); document.querySelectorAll('.product').forEach(product => { product.hidden = filter.dataset.filter !== 'all' && product.dataset.category !== filter.dataset.filter; }); }));
+      const modal = document.getElementById('modal'); let selectedProduct = null; document.querySelectorAll('.quick-view').forEach(button => button.addEventListener('click', () => { selectedProduct = button.closest('.product'); document.getElementById('modalImage').src = selectedProduct.dataset.image; document.getElementById('modalTitle').textContent = selectedProduct.dataset.name; document.getElementById('modalDescription').textContent = selectedProduct.dataset.description; modal.classList.add('open'); modal.setAttribute('aria-hidden', 'false'); }));
+      const closeModal = () => { modal.classList.remove('open'); modal.setAttribute('aria-hidden', 'true'); }; document.getElementById('closeModal').addEventListener('click', closeModal); modal.addEventListener('click', event => { if (event.target === modal) closeModal(); }); document.getElementById('modalOrder').addEventListener('click', () => { document.getElementById('product').value = selectedProduct.dataset.name; closeModal(); document.getElementById('order').scrollIntoView(); updateTotal(); });
+      const productSelect = document.getElementById('product'); const quantityInput = document.getElementById('quantity'); const total = document.getElementById('total'); const updateTotal = () => { total.textContent = `KSh ${(Number(productSelect.selectedOptions[0].dataset.price) * Number(quantityInput.value || 1)).toLocaleString()}`; }; productSelect.addEventListener('change', updateTotal); quantityInput.addEventListener('input', updateTotal);
+      const cart = [];
+      const cartPanel = document.getElementById('cartPanel');
+      const cartItems = document.getElementById('cartItems');
+      const cartTotal = document.getElementById('cartTotal');
+      function renderCart(){
+        document.getElementById('cartCount').textContent = cart.reduce((sum,item)=>sum+item.qty,0);
+        if(!cart.length){
+          cartItems.className='cart-empty'; cartItems.textContent='Your bag is empty.';
+          cartTotal.textContent='KSh 0'; return;
+        }
+        cartItems.className='';
+        cartItems.innerHTML=cart.map((item,index)=>
+          `<div class="cart-item"><span>${item.qty} × ${item.name}</span>
+           <strong>KSh ${(item.price*item.qty).toLocaleString()}</strong>
+           <button type="button" onclick="removeCartItem(${index})" aria-label="Remove item">×</button></div>`
+        ).join('');
+        cartTotal.textContent=`KSh ${cart.reduce((sum,item)=>sum+item.price*item.qty,0).toLocaleString()}`;
+      }
+      window.removeCartItem=function(index){cart.splice(index,1);renderCart();};
+      document.getElementById('cartButton').addEventListener('click',()=>{
+        cartPanel.classList.toggle('open');
+        cartPanel.setAttribute('aria-hidden',String(!cartPanel.classList.contains('open')));
+      });
+      document.querySelectorAll('.product').forEach(product=>{
+        const button=document.createElement('button');
+        button.type='button'; button.className='add-cart'; button.textContent='Add to Bag';
+        button.addEventListener('click',()=>{
+          const name=product.dataset.name || product.querySelector('h3')?.textContent || 'Selected item';
+          const price=Number(product.querySelector('[data-price]')?.dataset.price || product.dataset.price || 0);
+          const existing=cart.find(item=>item.name===name);
+          if(existing) existing.qty++; else cart.push({name,price,qty:1});
+          renderCart(); showToast(`${name} added to your bag.`);
+        });
+        const quick=product.querySelector('.quick-view');
+        if(quick){const actions=document.createElement('div');actions.className='product-actions';quick.parentNode.insertBefore(actions,quick);actions.appendChild(quick);actions.appendChild(button);}
+      });
+      document.getElementById('checkoutCart').addEventListener('click',()=>{
+        if(!cart.length){showToast('Add a product to your bag first.');return;}
+        const lines=cart.map(item=>`${item.qty} x ${item.name}`).join(', ');
+        const totalValue=cart.reduce((sum,item)=>sum+item.price*item.qty,0);
+        const message=`Hello Erick's Trendy Threads, I would like to order: ${lines}. Estimated total: KSh ${totalValue.toLocaleString()}.`;
+        window.open(`https://wa.me/254714550643?text=${encodeURIComponent(message)}`,'_blank','noopener,noreferrer');
+      });
+      const productSearch=document.getElementById('productSearch');
+      const searchStatus=document.getElementById('searchStatus');
+      productSearch.addEventListener('input',()=>{
+        const q=productSearch.value.trim().toLowerCase(); let shown=0;
+        document.querySelectorAll('.product').forEach(product=>{
+          const text=(product.dataset.name||'')+' '+(product.dataset.category||'')+' '+product.textContent;
+          const match=!q || text.toLowerCase().includes(q);
+          product.hidden=!match; if(match) shown++;
+        });
+        searchStatus.textContent=q ? `${shown} product${shown===1?'':'s'} found` : '';
+      });
+      document.getElementById('orderForm').addEventListener('submit', event => { event.preventDefault(); const form = new FormData(event.target); const message = `Hello Erick's Trendy Threads, I would like to order ${form.get('quantity')} x ${form.get('product')} (${form.get('size')}). My name is ${form.get('name')}. My phone number is ${form.get('phone')}. Delivery location: ${form.get('location')}.`; const whatsappUrl = `https://wa.me/254714550643?text=${encodeURIComponent(message)}`; window.open(whatsappUrl, '_blank', 'noopener,noreferrer'); showToast('Your order message is ready in WhatsApp.'); });
+      function showToast(message) { const toast = document.getElementById('toast'); toast.textContent = message; toast.classList.add('show'); setTimeout(() => toast.classList.remove('show'), 3000); }
+      const observer = new IntersectionObserver(entries => entries.forEach(entry => { if (entry.isIntersecting) entry.target.classList.add('visible'); }), { threshold: .15 }); document.querySelectorAll('[data-reveal]').forEach(element => observer.observe(element));
+    </script>
+  </body>
+</html>
