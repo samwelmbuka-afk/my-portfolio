@@ -1028,14 +1028,7 @@
 
       function timeRemaining(wallet) {
         if (!wallet) return 0;
-        let seconds = Number(wallet.remaining_seconds || 0);
-        if (wallet.status === "active" && wallet.resumed_at) {
-          const elapsed = Math.floor(
-            (Date.now() - new Date(wallet.resumed_at).getTime()) / 1000,
-          );
-          seconds -= Math.max(0, elapsed);
-        }
-        return Math.max(0, seconds);
+        return Math.max(0, Number(wallet.remaining_seconds || 0));
       }
 
       function setLoading(button, loading, label) {
@@ -1102,52 +1095,36 @@
         if (!currentUser) return;
         await loadBundles();
 
-        const [profileResult, walletResult, transactionResult] =
-          await Promise.all([
-            db
-              .from("profiles")
-              .select("id,full_name,phone,created_at")
-              .eq("id", currentUser.id)
-              .maybeSingle(),
-            db
-              .from("wallets")
-              .select("user_id,remaining_seconds,status,resumed_at,updated_at")
-              .eq("user_id", currentUser.id)
-              .maybeSingle(),
-            db
-              .from("transactions")
-              .select(
-                "id,user_id,bundle_name,seconds_added,amount_kes,created_at",
-              )
-              .eq("user_id", currentUser.id)
-              .order("created_at", { ascending: false })
-              .limit(50),
-          ]);
+        const [profileResult, walletResult] = await Promise.all([
+          db
+            .from("profiles")
+            .select("id,full_name,phone,created_at")
+            .eq("id", currentUser.id)
+            .maybeSingle(),
+          db.rpc("get_or_create_wallet"),
+        ]);
 
         if (profileResult.error) throw profileResult.error;
         if (walletResult.error) throw walletResult.error;
-        if (transactionResult.error) throw transactionResult.error;
 
         currentProfile = profileResult.data;
         currentWallet = walletResult.data;
-        transactions = transactionResult.data || [];
+        if (!currentWallet) throw new Error("Could not load your wallet.");
 
-        if (!currentWallet) {
-          const { data: createdWallet, error: createErr } = await db
-            .from("wallets")
-            .insert({
-              user_id: currentUser.id,
-              remaining_seconds: 0,
-              status: "paused",
-            })
-            .select()
-            .single();
-          if (createErr) throw createErr;
-          currentWallet = createdWallet;
-        }
-
+        await loadTransactions();
         renderDashboard();
         startWalletTimer();
+      }
+
+      async function loadTransactions() {
+        const { data, error } = await db
+          .from("transactions")
+          .select("id,user_id,bundle_name,seconds_added,amount_kes,created_at")
+          .eq("user_id", currentUser.id)
+          .order("created_at", { ascending: false })
+          .limit(50);
+        if (error) throw error;
+        transactions = data || [];
       }
 
       async function loadBundles() {
@@ -1163,32 +1140,12 @@
      WALLET OPERATIONS
      ========================================================= */
       async function pauseWallet() {
-        if (!currentWallet || currentWallet.status !== "active") return;
+        if (!currentUser || !currentWallet || currentWallet.status !== "active")
+          return;
         const button = document.getElementById("pauseResumeButton");
         setLoading(button, true, "Pausing...");
         try {
-          const elapsed = Math.max(
-            0,
-            Math.floor(
-              (Date.now() - new Date(currentWallet.resumed_at).getTime()) /
-                1000,
-            ),
-          );
-          const remaining = Math.max(
-            0,
-            Number(currentWallet.remaining_seconds) - elapsed,
-          );
-          const now = new Date().toISOString();
-
-          const { error } = await db
-            .from("wallets")
-            .update({
-              remaining_seconds: remaining,
-              status: "paused",
-              resumed_at: null,
-              updated_at: now,
-            })
-            .eq("user_id", currentUser.id);
+          const { error } = await db.rpc("pause_wallet");
           if (error) throw error;
 
           await loadUserData();
@@ -1201,7 +1158,8 @@
       }
 
       async function resumeWallet() {
-        if (!currentWallet || currentWallet.status !== "paused") return;
+        if (!currentUser || !currentWallet || currentWallet.status !== "paused")
+          return;
         const remaining = Number(currentWallet.remaining_seconds || 0);
         if (remaining <= 0) {
           notify("Your wallet has no remaining time. Buy another bundle.");
@@ -1210,11 +1168,7 @@
         const button = document.getElementById("pauseResumeButton");
         setLoading(button, true, "Resuming...");
         try {
-          const now = new Date().toISOString();
-          const { error } = await db
-            .from("wallets")
-            .update({ status: "active", resumed_at: now, updated_at: now })
-            .eq("user_id", currentUser.id);
+          const { error } = await db.rpc("resume_wallet");
           if (error) throw error;
 
           await loadUserData();
@@ -1227,35 +1181,48 @@
       }
 
       async function refreshExpiredWallet() {
-        if (!currentWallet || currentWallet.status !== "active") return;
-        const remaining = timeRemaining(currentWallet);
-        if (remaining <= 0) {
-          const { error } = await db
-            .from("wallets")
-            .update({
-              remaining_seconds: 0,
-              status: "paused",
-              resumed_at: null,
-              updated_at: new Date().toISOString(),
-            })
-            .eq("user_id", currentUser.id)
-            .eq("status", "active");
-          if (!error) {
-            await loadUserData();
+        if (!currentUser || !currentWallet || currentWallet.status !== "active")
+          return;
+        try {
+          const previousStatus = currentWallet.status;
+          const { data, error } = await db.rpc("sync_wallet_state");
+          if (error) throw error;
+          if (!data) throw new Error("Could not synchronize your wallet.");
+
+          currentWallet = data;
+          if (currentWallet.status === "paused") {
+            clearInterval(walletTimer);
+            walletTimer = null;
+          }
+          renderWalletUI();
+
+          if (
+            previousStatus === "active" &&
+            currentWallet.status === "paused"
+          ) {
             notify("Your bundle time has run out.");
           }
-        } else {
-          const counter = document.getElementById("walletCounter");
-          if (counter) counter.textContent = formatTime(remaining);
-          const secLabel = document.getElementById("walletSeconds");
-          if (secLabel)
-            secLabel.textContent = `${remaining.toLocaleString()} seconds`;
+        } catch (error) {
+          console.error(error);
+          clearInterval(walletTimer);
+          walletTimer = null;
+          notify(error.message || "Could not synchronize your wallet.");
         }
       }
 
       function startWalletTimer() {
         clearInterval(walletTimer);
+        walletTimer = null;
+        if (!currentUser || !currentWallet || currentWallet.status !== "active")
+          return;
         walletTimer = setInterval(refreshExpiredWallet, 1000);
+      }
+
+      function renderWalletUI() {
+        if (currentTab === "overview") {
+          const content = document.getElementById("dashboardContent");
+          if (content) renderOverview(content);
+        }
       }
 
       /* =========================================================
@@ -1267,30 +1234,20 @@
           return;
         }
         try {
-          const duration = Number(bundle.duration_seconds);
-          const price = Number(bundle.price_kes);
-
-          const { error: txError } = await db.from("transactions").insert({
-            user_id: currentUser.id,
-            bundle_name: bundle.name,
-            seconds_added: duration,
-            amount_kes: price,
+          const phoneNumber =
+            currentProfile?.phone || currentUser.user_metadata?.phone || "";
+          const { data, error } = await db.rpc("purchase_bundle", {
+            p_bundle_id: bundle.id,
+            p_phone: phoneNumber || "",
           });
-          if (txError) throw txError;
+          if (error) throw error;
+          if (!data) throw new Error("Could not complete the bundle purchase.");
 
-          const newBalance =
-            Number(currentWallet.remaining_seconds || 0) + duration;
-          const { error: walletError } = await db
-            .from("wallets")
-            .update({
-              remaining_seconds: newBalance,
-              updated_at: new Date().toISOString(),
-            })
-            .eq("user_id", currentUser.id);
-          if (walletError) throw walletError;
-
+          currentWallet = data;
           closePurchaseModal();
-          await loadUserData();
+          await loadTransactions();
+          renderDashboard();
+          startWalletTimer();
           notify(`${bundle.name} added to your wallet!`);
         } catch (error) {
           console.error(error);
